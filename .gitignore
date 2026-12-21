@@ -1,0 +1,10 @@
+node_modules/
+dist/
+server/node_modules/
+server/.env
+server/uploads/
+.DS_Store
+*.log
+backup/
+*.zip
+build-log.txt
