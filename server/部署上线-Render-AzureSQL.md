@@ -1,5 +1,7 @@
 # 上线部署清单：Netlify 前端 ＋ Render 后端 ＋ Azure SQL 免费档
 
+> ⚠️ 本路线已放弃：当前 Azure 账号无订阅、免费 SQL 档仍需开通订阅并绑卡验证。免卡方案见 `部署上线-Neon-Render.md`（Neon Postgres）。
+
 ## 整体架构
 
 ```
