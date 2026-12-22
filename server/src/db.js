@@ -10,7 +10,7 @@ const pool = new Pool({
   idleTimeoutMillis: 30000
 })
 
-// 统一查询：返回 rows（对齐原先 mssql recordset 用法）
+// 统一查询：返回 rows 数组
 async function query(text, params) {
   const res = await pool.query(text, params || [])
   return res.rows
