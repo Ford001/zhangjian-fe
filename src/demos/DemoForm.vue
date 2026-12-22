@@ -3,7 +3,7 @@
     <div class="demo-head">
       <div>
         <h4>配置驱动的公共表单</h4>
-        <p class="demo-desc">输入框、下拉、单选、复选、开关、日期、多行文本均由配置生成，控件宽度统一；新增字段只需补充配置项。表单提交经 Node.js（Express）接口写入 SQL Server 数据库，并在下方回查最近提交记录，后端未启动时回退本地演示数据。</p>
+        <p class="demo-desc">输入框、下拉、单选、复选、开关、日期、多行文本均由配置生成，控件宽度统一；新增字段只需补充配置项。表单提交经 Node.js（Express）接口写入 PostgreSQL 数据库，并在下方回查最近提交记录，后端未启动时回退本地演示数据。</p>
       </div>
       <div class="demo-tags">
         <el-tag size="small">Vue2</el-tag>

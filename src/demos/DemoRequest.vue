@@ -3,7 +3,7 @@
     <div class="demo-head">
       <div>
         <h4>请求封装演示（Axios 思路）</h4>
-        <p class="demo-desc">基于统一 Axios 实例发送真实请求：基础配置、请求 / 响应拦截、加载态、错误提示与登录态失效处理；三种场景由 Node.js（Express）后端返回成功、服务异常、登录失效，经拦截器统一收口，数据链路为前端 → 后端接口 → SQL Server 所在服务端。</p>
+        <p class="demo-desc">基于统一 Axios 实例发送真实请求：基础配置、请求 / 响应拦截、加载态、错误提示与登录态失效处理；三种场景由 Node.js（Express）后端返回成功、服务异常、登录失效，经拦截器统一收口，数据链路为前端 → 后端接口 → PostgreSQL 所在服务端。</p>
       </div>
       <div class="demo-tags">
         <el-tag size="small">Axios</el-tag>

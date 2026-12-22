@@ -3,7 +3,7 @@
     <div class="demo-head">
       <div>
         <h4>公共表格 + 搜索 + 详情弹窗</h4>
-        <p class="demo-desc">搜索栏、表格、分页、展开行与详情弹窗封装为可复用结构：表头与内容居中，展开行内嵌二级子表，行内操作打开公共弹窗查看详情。人员数据经 Node.js（Express）接口读取自 SQL Server 数据库，后端未启动时回退本地演示数据。</p>
+        <p class="demo-desc">搜索栏、表格、分页、展开行与详情弹窗封装为可复用结构：表头与内容居中，展开行内嵌二级子表，行内操作打开公共弹窗查看详情。人员数据经 Node.js（Express）接口读取自 PostgreSQL 数据库，后端未启动时回退本地演示数据。</p>
       </div>
       <div class="demo-tags">
         <el-tag size="small">Element UI</el-tag>

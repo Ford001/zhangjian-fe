@@ -1,12 +1,12 @@
 <template>
   <div class="container page">
     <h2 class="page-title">功能演示</h2>
-    <p class="page-subtitle">下列示例已接入真实后端：前端 Vue2 + Element UI，后端 Node.js（Express）提供接口，数据存取于 SQL Server 数据库；后端未启动时自动回退本地演示数据。</p>
+    <p class="page-subtitle">下列示例已接入真实后端：前端 Vue2 + Element UI，后端 Node.js（Express）提供接口，数据存取于 PostgreSQL 数据库；后端未启动时自动回退本地演示数据。</p>
 
     <div class="demo-stack-bar">
       <el-tag size="small" type="success">前端 Vue2 / Element UI</el-tag>
       <el-tag size="small" type="success">后端 Node.js · Express</el-tag>
-      <el-tag size="small" type="success">数据库 SQL Server</el-tag>
+      <el-tag size="small" type="success">数据库 PostgreSQL</el-tag>
       <el-tag size="small">接口 RESTful / Axios</el-tag>
     </div>
 

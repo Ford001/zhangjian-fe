@@ -1,59 +1,91 @@
 -- ============================================================
--- 个人技术站演示库：PortfolioDemo
--- 可在 SSMS / 查询编辑器中直接执行；库与表不存在时创建，可重复执行
+-- 个人技术站演示库（PostgreSQL）：表结构参考脚本
+-- 完整建表 + 种子数据由 `npm run init`（src/init.js）自动执行，可重复运行
 -- ============================================================
 
-IF DB_ID(N'PortfolioDemo') IS NULL
-    CREATE DATABASE [PortfolioDemo];
-GO
-USE [PortfolioDemo];
-GO
-
-IF OBJECT_ID('dbo.Employee') IS NULL
-CREATE TABLE dbo.Employee (
-    Id INT IDENTITY(1,1) PRIMARY KEY,
-    Name NVARCHAR(50) NOT NULL,
-    Role NVARCHAR(50) NULL,
-    City NVARCHAR(50) NULL,
-    [Status] NVARCHAR(10) NULL,
-    UpdatedAt DATETIME2 CONSTRAINT DF_Employee_UpdatedAt DEFAULT GETDATE()
+CREATE TABLE IF NOT EXISTS employee (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(50) NOT NULL,
+  role VARCHAR(50),
+  city VARCHAR(50),
+  status VARCHAR(10),
+  updated_at TIMESTAMPTZ DEFAULT now()
 );
 
-IF OBJECT_ID('dbo.EmployeeModule') IS NULL
-CREATE TABLE dbo.EmployeeModule (
-    Id INT IDENTITY(1,1) PRIMARY KEY,
-    EmployeeId INT NOT NULL,
-    [Name] NVARCHAR(50) NOT NULL,
-    Progress INT NOT NULL DEFAULT 0,
-    CONSTRAINT FK_Module_Employee FOREIGN KEY (EmployeeId) REFERENCES dbo.Employee(Id) ON DELETE CASCADE
+CREATE TABLE IF NOT EXISTS employee_module (
+  id BIGSERIAL PRIMARY KEY,
+  employee_id INT NOT NULL,
+  name VARCHAR(50) NOT NULL,
+  progress INT NOT NULL DEFAULT 0,
+  CONSTRAINT fk_module_employee FOREIGN KEY (employee_id) REFERENCES employee(id) ON DELETE CASCADE
 );
 
-IF OBJECT_ID('dbo.Submission') IS NULL
-CREATE TABLE dbo.Submission (
-    Id INT IDENTITY(1,1) PRIMARY KEY,
-    Name NVARCHAR(50) NOT NULL,
-    Gender NVARCHAR(10) NULL,
-    Role NVARCHAR(30) NULL,
-    City NVARCHAR(30) NULL,
-    Skills NVARCHAR(200) NULL,
-    Remote BIT NOT NULL DEFAULT 0,
-    EntryDate DATE NULL,
-    Remark NVARCHAR(500) NULL,
-    CreatedAt DATETIME2 CONSTRAINT DF_Submission_CreatedAt DEFAULT GETDATE()
+CREATE TABLE IF NOT EXISTS submission (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(50) NOT NULL,
+  gender VARCHAR(10),
+  role VARCHAR(30),
+  city VARCHAR(30),
+  skills VARCHAR(200),
+  remote BOOLEAN NOT NULL DEFAULT false,
+  entry_date DATE,
+  remark VARCHAR(500),
+  created_at TIMESTAMPTZ DEFAULT now()
 );
 
-IF OBJECT_ID('dbo.Tag') IS NULL
-CREATE TABLE dbo.Tag (
-    Id INT IDENTITY(1,1) PRIMARY KEY,
-    [Name] NVARCHAR(50) NOT NULL UNIQUE,
-    CreatedAt DATETIME2 CONSTRAINT DF_Tag_CreatedAt DEFAULT GETDATE()
+CREATE TABLE IF NOT EXISTS tag (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(50) NOT NULL UNIQUE,
+  created_at TIMESTAMPTZ DEFAULT now()
 );
 
-IF OBJECT_ID('dbo.StatDaily') IS NULL
-CREATE TABLE dbo.StatDaily (
-    Id INT IDENTITY(1,1) PRIMARY KEY,
-    CategoryType NVARCHAR(10) NOT NULL,
-    CategoryName NVARCHAR(50) NOT NULL,
-    Value INT NOT NULL DEFAULT 0
+CREATE TABLE IF NOT EXISTS stat_daily (
+  id BIGSERIAL PRIMARY KEY,
+  category_type VARCHAR(10) NOT NULL,
+  category_name VARCHAR(50) NOT NULL,
+  value INT NOT NULL DEFAULT 0
 );
-GO
+
+CREATE TABLE IF NOT EXISTS perm_action (
+  id BIGSERIAL PRIMARY KEY,
+  role_name VARCHAR(20) NOT NULL,
+  action_name VARCHAR(20) NOT NULL,
+  allowed BOOLEAN NOT NULL DEFAULT false
+);
+
+CREATE TABLE IF NOT EXISTS perm_menu (
+  id BIGSERIAL PRIMARY KEY,
+  role_name VARCHAR(20) NOT NULL,
+  menu_key VARCHAR(30) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS map_region (
+  id BIGSERIAL PRIMARY KEY,
+  region_type VARCHAR(20) NOT NULL,
+  label VARCHAR(50) NOT NULL,
+  color VARCHAR(20),
+  coords_text VARCHAR(200),
+  points_json TEXT,
+  sort_order INT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS upload_record (
+  id BIGSERIAL PRIMARY KEY,
+  file_name VARCHAR(200) NOT NULL,
+  size_bytes BIGINT NOT NULL DEFAULT 0,
+  chunks INT NOT NULL DEFAULT 0,
+  status VARCHAR(20) NOT NULL DEFAULT 'done',
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS todo (
+  id BIGSERIAL PRIMARY KEY,
+  text VARCHAR(200) NOT NULL,
+  done BOOLEAN NOT NULL DEFAULT false,
+  sort_order INT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS state_kv (
+  key_name VARCHAR(30) PRIMARY KEY,
+  value VARCHAR(200) NOT NULL
+);

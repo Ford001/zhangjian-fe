@@ -1,4 +1,4 @@
-const sql = require('mssql')
+const { pool, query } = require('./db')
 const config = require('./config')
 
 // 初始种子数据：与站点原演示口径保持一致，首次启动自动写入
@@ -65,231 +65,200 @@ const TODO_SEED = [
 ]
 
 const DDL = `
-IF OBJECT_ID('dbo.Employee') IS NULL
-CREATE TABLE dbo.Employee (
-  Id INT IDENTITY(1,1) PRIMARY KEY,
-  Name NVARCHAR(50) NOT NULL,
-  Role NVARCHAR(50) NULL,
-  City NVARCHAR(50) NULL,
-  [Status] NVARCHAR(10) NULL,
-  UpdatedAt DATETIME2 CONSTRAINT DF_Employee_UpdatedAt DEFAULT GETDATE()
+CREATE TABLE IF NOT EXISTS employee (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(50) NOT NULL,
+  role VARCHAR(50),
+  city VARCHAR(50),
+  status VARCHAR(10),
+  updated_at TIMESTAMPTZ DEFAULT now()
 );
 
-IF OBJECT_ID('dbo.EmployeeModule') IS NULL
-CREATE TABLE dbo.EmployeeModule (
-  Id INT IDENTITY(1,1) PRIMARY KEY,
-  EmployeeId INT NOT NULL,
-  [Name] NVARCHAR(50) NOT NULL,
-  Progress INT NOT NULL DEFAULT 0,
-  CONSTRAINT FK_Module_Employee FOREIGN KEY (EmployeeId) REFERENCES dbo.Employee(Id) ON DELETE CASCADE
+CREATE TABLE IF NOT EXISTS employee_module (
+  id BIGSERIAL PRIMARY KEY,
+  employee_id INT NOT NULL,
+  name VARCHAR(50) NOT NULL,
+  progress INT NOT NULL DEFAULT 0,
+  CONSTRAINT fk_module_employee FOREIGN KEY (employee_id) REFERENCES employee(id) ON DELETE CASCADE
 );
 
-IF OBJECT_ID('dbo.Submission') IS NULL
-CREATE TABLE dbo.Submission (
-  Id INT IDENTITY(1,1) PRIMARY KEY,
-  Name NVARCHAR(50) NOT NULL,
-  Gender NVARCHAR(10) NULL,
-  Role NVARCHAR(30) NULL,
-  City NVARCHAR(30) NULL,
-  Skills NVARCHAR(200) NULL,
-  Remote BIT NOT NULL DEFAULT 0,
-  EntryDate DATE NULL,
-  Remark NVARCHAR(500) NULL,
-  CreatedAt DATETIME2 CONSTRAINT DF_Submission_CreatedAt DEFAULT GETDATE()
+CREATE TABLE IF NOT EXISTS submission (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(50) NOT NULL,
+  gender VARCHAR(10),
+  role VARCHAR(30),
+  city VARCHAR(30),
+  skills VARCHAR(200),
+  remote BOOLEAN NOT NULL DEFAULT false,
+  entry_date DATE,
+  remark VARCHAR(500),
+  created_at TIMESTAMPTZ DEFAULT now()
 );
 
-IF OBJECT_ID('dbo.Tag') IS NULL
-CREATE TABLE dbo.Tag (
-  Id INT IDENTITY(1,1) PRIMARY KEY,
-  [Name] NVARCHAR(50) NOT NULL UNIQUE,
-  CreatedAt DATETIME2 CONSTRAINT DF_Tag_CreatedAt DEFAULT GETDATE()
+CREATE TABLE IF NOT EXISTS tag (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(50) NOT NULL UNIQUE,
+  created_at TIMESTAMPTZ DEFAULT now()
 );
 
-IF OBJECT_ID('dbo.StatDaily') IS NULL
-CREATE TABLE dbo.StatDaily (
-  Id INT IDENTITY(1,1) PRIMARY KEY,
-  CategoryType NVARCHAR(10) NOT NULL,
-  CategoryName NVARCHAR(50) NOT NULL,
-  Value INT NOT NULL DEFAULT 0
+CREATE TABLE IF NOT EXISTS stat_daily (
+  id BIGSERIAL PRIMARY KEY,
+  category_type VARCHAR(10) NOT NULL,
+  category_name VARCHAR(50) NOT NULL,
+  value INT NOT NULL DEFAULT 0
 );
 
-IF OBJECT_ID('dbo.PermAction') IS NULL
-CREATE TABLE dbo.PermAction (
-  Id INT IDENTITY(1,1) PRIMARY KEY,
-  RoleName NVARCHAR(20) NOT NULL,
-  ActionName NVARCHAR(20) NOT NULL,
-  Allowed BIT NOT NULL DEFAULT 0
+CREATE TABLE IF NOT EXISTS perm_action (
+  id BIGSERIAL PRIMARY KEY,
+  role_name VARCHAR(20) NOT NULL,
+  action_name VARCHAR(20) NOT NULL,
+  allowed BOOLEAN NOT NULL DEFAULT false
 );
 
-IF OBJECT_ID('dbo.PermMenu') IS NULL
-CREATE TABLE dbo.PermMenu (
-  Id INT IDENTITY(1,1) PRIMARY KEY,
-  RoleName NVARCHAR(20) NOT NULL,
-  MenuKey NVARCHAR(30) NOT NULL
+CREATE TABLE IF NOT EXISTS perm_menu (
+  id BIGSERIAL PRIMARY KEY,
+  role_name VARCHAR(20) NOT NULL,
+  menu_key VARCHAR(30) NOT NULL
 );
 
-IF OBJECT_ID('dbo.MapRegion') IS NULL
-CREATE TABLE dbo.MapRegion (
-  Id INT IDENTITY(1,1) PRIMARY KEY,
-  RegionType NVARCHAR(20) NOT NULL,
-  Label NVARCHAR(50) NOT NULL,
-  Color NVARCHAR(20) NULL,
-  CoordsText NVARCHAR(200) NULL,
-  PointsJson NVARCHAR(MAX) NULL,
-  SortOrder INT NOT NULL DEFAULT 0
+CREATE TABLE IF NOT EXISTS map_region (
+  id BIGSERIAL PRIMARY KEY,
+  region_type VARCHAR(20) NOT NULL,
+  label VARCHAR(50) NOT NULL,
+  color VARCHAR(20),
+  coords_text VARCHAR(200),
+  points_json TEXT,
+  sort_order INT NOT NULL DEFAULT 0
 );
 
-IF OBJECT_ID('dbo.UploadRecord') IS NULL
-CREATE TABLE dbo.UploadRecord (
-  Id INT IDENTITY(1,1) PRIMARY KEY,
-  FileName NVARCHAR(200) NOT NULL,
-  SizeBytes BIGINT NOT NULL DEFAULT 0,
-  Chunks INT NOT NULL DEFAULT 0,
-  Status NVARCHAR(20) NOT NULL DEFAULT 'done',
-  CreatedAt DATETIME2 CONSTRAINT DF_Upload_CreatedAt DEFAULT GETDATE()
+CREATE TABLE IF NOT EXISTS upload_record (
+  id BIGSERIAL PRIMARY KEY,
+  file_name VARCHAR(200) NOT NULL,
+  size_bytes BIGINT NOT NULL DEFAULT 0,
+  chunks INT NOT NULL DEFAULT 0,
+  status VARCHAR(20) NOT NULL DEFAULT 'done',
+  created_at TIMESTAMPTZ DEFAULT now()
 );
 
-IF OBJECT_ID('dbo.Todo') IS NULL
-CREATE TABLE dbo.Todo (
-  Id INT IDENTITY(1,1) PRIMARY KEY,
-  [Text] NVARCHAR(200) NOT NULL,
-  Done BIT NOT NULL DEFAULT 0,
-  SortOrder INT NOT NULL DEFAULT 0
+CREATE TABLE IF NOT EXISTS todo (
+  id BIGSERIAL PRIMARY KEY,
+  text VARCHAR(200) NOT NULL,
+  done BOOLEAN NOT NULL DEFAULT false,
+  sort_order INT NOT NULL DEFAULT 0
 );
 
-IF OBJECT_ID('dbo.StateKV') IS NULL
-CREATE TABLE dbo.StateKV (
-  KeyName NVARCHAR(30) PRIMARY KEY,
-  Value NVARCHAR(200) NOT NULL
+CREATE TABLE IF NOT EXISTS state_kv (
+  key_name VARCHAR(30) PRIMARY KEY,
+  value VARCHAR(200) NOT NULL
 );
 `
 
-async function ensureDatabase() {
-  if (config.skipCreateDb) {
-    console.log('[init] 已跳过建库（云端库已存在）：', config.db.database)
-    return
-  }
-  const masterConfig = { ...config.db, database: 'master' }
-  const pool = await new sql.ConnectionPool(masterConfig).connect()
-  await pool.request().query(`IF DB_ID(N'${config.db.database}') IS NULL CREATE DATABASE [${config.db.database}]`)
-  await pool.close()
-  console.log('[init] 数据库已确认：', config.db.database)
-}
-
-async function ensureTables(pool) {
-  await pool.batch(DDL)
+async function ensureTables() {
+  await query(DDL)
   console.log('[init] 表结构已确认')
 }
 
-async function seedIfEmpty(pool) {
-  const empCount = (await pool.request().query('SELECT COUNT(*) AS c FROM dbo.Employee')).recordset[0].c
+async function seedIfEmpty() {
+  const empCount = (await query('SELECT COUNT(*)::int AS c FROM employee'))[0].c
   if (empCount === 0) {
     for (const e of EMPLOYEE_SEED) {
-      const r = await pool.request()
-        .input('Name', sql.NVarChar(50), e.name)
-        .input('Role', sql.NVarChar(50), e.role)
-        .input('City', sql.NVarChar(50), e.city)
-        .input('Status', sql.NVarChar(10), e.status)
-        .input('UpdatedAt', sql.DateTime2, e.updatedAt)
-        .query('INSERT INTO dbo.Employee (Name, Role, City, [Status], UpdatedAt) OUTPUT INSERTED.Id VALUES (@Name,@Role,@City,@Status,@UpdatedAt)')
-      const empId = r.recordset[0].Id
+      const r = await query(
+        `INSERT INTO employee (name, role, city, status, updated_at)
+         VALUES ($1,$2,$3,$4,$5) RETURNING id`,
+        [e.name, e.role, e.city, e.status, e.updatedAt]
+      )
+      const empId = r[0].id
       for (const m of e.modules) {
-        await pool.request()
-          .input('EmployeeId', sql.Int, empId)
-          .input('Name', sql.NVarChar(50), m.name)
-          .input('Progress', sql.Int, m.progress)
-          .query('INSERT INTO dbo.EmployeeModule (EmployeeId, [Name], Progress) VALUES (@EmployeeId,@Name,@Progress)')
+        await query(
+          'INSERT INTO employee_module (employee_id, name, progress) VALUES ($1,$2,$3)',
+          [empId, m.name, m.progress]
+        )
       }
     }
     console.log('[init] 人员与模块种子数据已写入')
   }
 
-  const tagCount = (await pool.request().query('SELECT COUNT(*) AS c FROM dbo.Tag')).recordset[0].c
+  const tagCount = (await query('SELECT COUNT(*)::int AS c FROM tag'))[0].c
   if (tagCount === 0) {
     for (const name of TAG_SEED) {
-      await pool.request().input('Name', sql.NVarChar(50), name)
-        .query('INSERT INTO dbo.Tag ([Name]) VALUES (@Name)')
+      await query('INSERT INTO tag (name) VALUES ($1)', [name])
     }
     console.log('[init] 标签种子数据已写入')
   }
 
-  const statCount = (await pool.request().query('SELECT COUNT(*) AS c FROM dbo.StatDaily')).recordset[0].c
+  const statCount = (await query('SELECT COUNT(*)::int AS c FROM stat_daily'))[0].c
   if (statCount === 0) {
     for (const s of STAT_SEED) {
-      await pool.request()
-        .input('CategoryType', sql.NVarChar(10), s.type)
-        .input('CategoryName', sql.NVarChar(50), s.name)
-        .input('Value', sql.Int, s.value)
-        .query('INSERT INTO dbo.StatDaily (CategoryType, CategoryName, Value) VALUES (@CategoryType,@CategoryName,@Value)')
+      await query(
+        'INSERT INTO stat_daily (category_type, category_name, value) VALUES ($1,$2,$3)',
+        [s.type, s.name, s.value]
+      )
     }
     console.log('[init] 图表统计种子数据已写入')
   }
 
-  const permActionCount = (await pool.request().query('SELECT COUNT(*) AS c FROM dbo.PermAction')).recordset[0].c
+  const permActionCount = (await query('SELECT COUNT(*)::int AS c FROM perm_action'))[0].c
   if (permActionCount === 0) {
     for (const p of PERM_ACTION_SEED) {
-      await pool.request()
-        .input('RoleName', sql.NVarChar(20), p.role)
-        .input('ActionName', sql.NVarChar(20), p.action)
-        .input('Allowed', sql.Bit, p.allowed ? 1 : 0)
-        .query('INSERT INTO dbo.PermAction (RoleName, ActionName, Allowed) VALUES (@RoleName,@ActionName,@Allowed)')
+      await query(
+        'INSERT INTO perm_action (role_name, action_name, allowed) VALUES ($1,$2,$3)',
+        [p.role, p.action, p.allowed]
+      )
     }
     for (const [role, keys] of Object.entries(PERM_MENU_SEED)) {
       for (const key of keys) {
-        await pool.request()
-          .input('RoleName', sql.NVarChar(20), role)
-          .input('MenuKey', sql.NVarChar(30), key)
-          .query('INSERT INTO dbo.PermMenu (RoleName, MenuKey) VALUES (@RoleName,@MenuKey)')
+        await query(
+          'INSERT INTO perm_menu (role_name, menu_key) VALUES ($1,$2)',
+          [role, key]
+        )
       }
     }
     console.log('[init] 权限矩阵与菜单种子数据已写入')
   }
 
-  const mapCount = (await pool.request().query('SELECT COUNT(*) AS c FROM dbo.MapRegion')).recordset[0].c
+  const mapCount = (await query('SELECT COUNT(*)::int AS c FROM map_region'))[0].c
   if (mapCount === 0) {
     for (const m of MAP_REGION_SEED) {
-      await pool.request()
-        .input('RegionType', sql.NVarChar(20), m.type)
-        .input('Label', sql.NVarChar(50), m.label)
-        .input('Color', sql.NVarChar(20), m.color)
-        .input('CoordsText', sql.NVarChar(200), m.coords)
-        .input('PointsJson', sql.NVarChar(sql.MAX), m.points ? JSON.stringify(m.points) : null)
-        .input('SortOrder', sql.Int, m.sort)
-        .query('INSERT INTO dbo.MapRegion (RegionType, Label, Color, CoordsText, PointsJson, SortOrder) VALUES (@RegionType,@Label,@Color,@CoordsText,@PointsJson,@SortOrder)')
+      await query(
+        `INSERT INTO map_region (region_type, label, color, coords_text, points_json, sort_order)
+         VALUES ($1,$2,$3,$4,$5,$6)`,
+        [m.type, m.label, m.color, m.coords, m.points ? JSON.stringify(m.points) : null, m.sort]
+      )
     }
     console.log('[init] 地图区域种子数据已写入')
   }
 
-  const todoCount = (await pool.request().query('SELECT COUNT(*) AS c FROM dbo.Todo')).recordset[0].c
+  const todoCount = (await query('SELECT COUNT(*)::int AS c FROM todo'))[0].c
   if (todoCount === 0) {
     let order = 1
     for (const t of TODO_SEED) {
-      await pool.request()
-        .input('Text', sql.NVarChar(200), t.text)
-        .input('Done', sql.Bit, t.done ? 1 : 0)
-        .input('SortOrder', sql.Int, order++)
-        .query('INSERT INTO dbo.Todo ([Text], Done, SortOrder) VALUES (@Text,@Done,@SortOrder)')
+      await query(
+        'INSERT INTO todo (text, done, sort_order) VALUES ($1,$2,$3)',
+        [t.text, t.done, order++]
+      )
     }
     console.log('[init] 待办种子数据已写入')
   }
 
-  const kvCount = (await pool.request().query('SELECT COUNT(*) AS c FROM dbo.StateKV')).recordset[0].c
+  const kvCount = (await query('SELECT COUNT(*)::int AS c FROM state_kv'))[0].c
   if (kvCount === 0) {
-    await pool.request()
-      .input('KeyName', sql.NVarChar(30), 'counter')
-      .input('Value', sql.NVarChar(200), '0')
-      .query('INSERT INTO dbo.StateKV (KeyName, Value) VALUES (@KeyName,@Value)')
+    await query(
+      'INSERT INTO state_kv (key_name, value) VALUES ($1,$2)',
+      ['counter', '0']
+    )
     console.log('[init] 状态计数器种子已写入')
   }
 }
 
 async function main() {
-  await ensureDatabase()
-  const pool = await new sql.ConnectionPool(config.db).connect()
-  await ensureTables(pool)
-  await seedIfEmpty(pool)
-  await pool.close()
+  if (!config.databaseUrl) {
+    console.error('[init] 未配置 DATABASE_URL，请在 server/.env 中填写 Postgres 连接串')
+    process.exit(1)
+  }
+  await ensureTables()
+  await seedIfEmpty()
   console.log('[init] 全部完成')
+  await pool.end()
 }
 
 main().catch(err => {

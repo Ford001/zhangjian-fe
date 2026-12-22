@@ -2,7 +2,7 @@
   "name": "personal-site-server",
   "version": "1.0.0",
   "private": true,
-  "description": "个人技术站后端：Express + SQL Server / Azure SQL",
+  "description": "个人技术站后端：Express + PostgreSQL (Neon)",
   "main": "src/index.js",
   "engines": {
     "node": ">=18"
@@ -17,6 +17,6 @@
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
-    "mssql": "^10.0.2"
+    "pg": "^8.13.1"
   }
 }

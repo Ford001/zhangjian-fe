@@ -3,7 +3,7 @@
     <div class="demo-head">
       <div>
         <h4>地图区域绘制演示</h4>
-        <p class="demo-desc">基于 ECharts 中国地图底图，叠加圆形（散点覆盖）、多边形（顶点闭合）、糖果形（不规则闭合）区域；区域定义经 Node.js（Express）接口读取自 SQL Server 数据库，后端未启动时回退本地内置 GeoJSON 演示数据。</p>
+        <p class="demo-desc">基于 ECharts 中国地图底图，叠加圆形（散点覆盖）、多边形（顶点闭合）、糖果形（不规则闭合）区域；区域定义经 Node.js（Express）接口读取自 PostgreSQL 数据库，后端未启动时回退本地内置 GeoJSON 演示数据。</p>
       </div>
       <div class="demo-tags">
         <el-tag size="small">ECharts 地图</el-tag>

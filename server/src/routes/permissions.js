@@ -1,13 +1,13 @@
 const express = require('express')
 const router = express.Router()
-const { sql, poolPromise } = require('../db')
+const { query } = require('../db')
 
 const ROLES = ['销售', '主管', '审批人']
 const ACTIONS = ['查看', '编辑', '审批']
 
 // 读取按钮级权限矩阵
-async function readMatrix(pool) {
-  const rows = (await pool.request().query('SELECT RoleName, ActionName, Allowed FROM dbo.PermAction')).recordset
+async function readMatrix() {
+  const rows = await query('SELECT role_name AS "RoleName", action_name AS "ActionName", allowed AS "Allowed" FROM perm_action')
   const matrix = {}
   ROLES.forEach(role => {
     matrix[role] = {}
@@ -22,8 +22,8 @@ async function readMatrix(pool) {
 }
 
 // 读取角色-菜单映射
-async function readRoleMenus(pool) {
-  const rows = (await pool.request().query('SELECT RoleName, MenuKey FROM dbo.PermMenu ORDER BY Id')).recordset
+async function readRoleMenus() {
+  const rows = await query('SELECT role_name AS "RoleName", menu_key AS "MenuKey" FROM perm_menu ORDER BY id')
   const roleMenus = {}
   ROLES.forEach(role => { roleMenus[role] = [] })
   rows.forEach(r => {
@@ -35,9 +35,8 @@ async function readRoleMenus(pool) {
 // 权限聚合：按钮矩阵 + 角色菜单
 router.get('/', async (req, res) => {
   try {
-    const pool = await poolPromise
-    const matrix = await readMatrix(pool)
-    const roleMenus = await readRoleMenus(pool)
+    const matrix = await readMatrix()
+    const roleMenus = await readRoleMenus()
     res.json({ code: 200, message: 'ok', data: { roles: ROLES, actions: ACTIONS, matrix, roleMenus } })
   } catch (err) {
     console.error('[permissions.list]', err.message)
@@ -48,17 +47,15 @@ router.get('/', async (req, res) => {
 // 保存按钮级矩阵
 router.put('/action', async (req, res) => {
   try {
-    const pool = await poolPromise
     const matrix = (req.body || {}).matrix || {}
-    await pool.request().query('DELETE FROM dbo.PermAction')
+    await query('DELETE FROM perm_action')
     for (const role of ROLES) {
       for (const action of ACTIONS) {
         const allowed = !!(matrix[role] && matrix[role][action])
-        await pool.request()
-          .input('RoleName', sql.NVarChar(20), role)
-          .input('ActionName', sql.NVarChar(20), action)
-          .input('Allowed', sql.Bit, allowed ? 1 : 0)
-          .query('INSERT INTO dbo.PermAction (RoleName, ActionName, Allowed) VALUES (@RoleName,@ActionName,@Allowed)')
+        await query(
+          'INSERT INTO perm_action (role_name, action_name, allowed) VALUES ($1,$2,$3)',
+          [role, action, allowed]
+        )
       }
     }
     res.json({ code: 200, message: '权限矩阵已保存' })
@@ -71,16 +68,15 @@ router.put('/action', async (req, res) => {
 // 保存角色-菜单映射
 router.put('/menu', async (req, res) => {
   try {
-    const pool = await poolPromise
     const roleMenus = (req.body || {}).roleMenus || {}
-    await pool.request().query('DELETE FROM dbo.PermMenu')
+    await query('DELETE FROM perm_menu')
     for (const role of ROLES) {
       const keys = Array.isArray(roleMenus[role]) ? roleMenus[role] : []
       for (const key of keys) {
-        await pool.request()
-          .input('RoleName', sql.NVarChar(20), role)
-          .input('MenuKey', sql.NVarChar(30), String(key))
-          .query('INSERT INTO dbo.PermMenu (RoleName, MenuKey) VALUES (@RoleName,@MenuKey)')
+        await query(
+          'INSERT INTO perm_menu (role_name, menu_key) VALUES ($1,$2)',
+          [role, String(key)]
+        )
       }
     }
     res.json({ code: 200, message: '菜单权限已保存' })

@@ -3,7 +3,7 @@
     <div class="demo-head">
       <div>
         <h4>ECharts 图表联动演示</h4>
-        <p class="demo-desc">柱状 / 折线 / 饼图可切换，站点 / 时间维度联动；柱体顶部圆角、数值置顶，悬停提示带单位。统计值由 Node.js（Express）接口从 SQL Server 聚合返回，后端未启动时回退本地演示数据。</p>
+        <p class="demo-desc">柱状 / 折线 / 饼图可切换，站点 / 时间维度联动；柱体顶部圆角、数值置顶，悬停提示带单位。统计值由 Node.js（Express）接口从 PostgreSQL 聚合返回，后端未启动时回退本地演示数据。</p>
       </div>
       <div class="demo-tags">
         <el-tag size="small">ECharts</el-tag>

@@ -1,17 +1,18 @@
 const express = require('express')
 const router = express.Router()
-const { sql, poolPromise } = require('../db')
+const { query } = require('../db')
 
 // 表单记录：提交入库 + 最近记录回查
 router.get('/', async (req, res) => {
   try {
-    const pool = await poolPromise
-    const rows = (await pool.request().query(`
-      SELECT TOP (20) Id, Name, Gender, Role, City, Skills, Remote, EntryDate, Remark,
-             CONVERT(varchar(19), CreatedAt, 120) AS CreatedAt
-      FROM dbo.Submission
-      ORDER BY Id DESC
-    `)).recordset
+    const rows = await query(
+      `SELECT id AS "Id", name AS "Name", gender AS "Gender", role AS "Role", city AS "City",
+              skills AS "Skills", remote AS "Remote", TO_CHAR(entry_date, 'YYYY-MM-DD') AS "EntryDate",
+              remark AS "Remark", TO_CHAR(created_at, 'YYYY-MM-DD HH24:MI:SS') AS "CreatedAt"
+       FROM submission
+       ORDER BY id DESC
+       LIMIT 20`
+    )
     res.json({ code: 200, message: 'ok', data: rows })
   } catch (err) {
     console.error('[submissions.list]', err.message)
@@ -21,7 +22,6 @@ router.get('/', async (req, res) => {
 
 router.post('/', async (req, res) => {
   try {
-    const pool = await poolPromise
     const body = req.body || {}
     const name = (body.name || '').trim()
     const role = (body.role || '').trim()
@@ -29,21 +29,12 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ code: 400, message: '姓名与角色为必填项' })
     }
     const skills = Array.isArray(body.skills) ? body.skills.join(',') : (body.skills || '')
-    const row = await pool.request()
-      .input('Name', sql.NVarChar(50), name)
-      .input('Gender', sql.NVarChar(10), body.gender || null)
-      .input('Role', sql.NVarChar(30), role)
-      .input('City', sql.NVarChar(30), body.city || null)
-      .input('Skills', sql.NVarChar(200), skills)
-      .input('Remote', sql.Bit, body.remote ? 1 : 0)
-      .input('EntryDate', sql.Date, body.entryDate || null)
-      .input('Remark', sql.NVarChar(500), body.remark || null)
-      .query(`
-        INSERT INTO dbo.Submission (Name, Gender, Role, City, Skills, Remote, EntryDate, Remark)
-        OUTPUT INSERTED.Id
-        VALUES (@Name,@Gender,@Role,@City,@Skills,@Remote,@EntryDate,@Remark)
-      `)
-    res.status(201).json({ code: 201, message: '提交成功', data: { id: row.recordset[0].Id } })
+    const row = await query(
+      `INSERT INTO submission (name, gender, role, city, skills, remote, entry_date, remark)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id AS "Id"`,
+      [name, body.gender || null, role, body.city || null, skills, !!body.remote, body.entryDate || null, body.remark || null]
+    )
+    res.status(201).json({ code: 201, message: '提交成功', data: { id: row[0].Id } })
   } catch (err) {
     console.error('[submissions.create]', err.message)
     res.status(500).json({ code: 500, message: '表单提交失败' })
