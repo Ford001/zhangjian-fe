@@ -1,0 +1,23 @@
+# Render 一键部署蓝图（Blueprint）
+# 文档：https://render.com/docs/blueprint-spec
+# 用法：Render 控制台 → New → Blueprint → 选择本仓库；
+#       DATABASE_URL 为密钥项，部署时在弹窗中粘贴 Neon 连接串。
+services:
+  - type: web
+    name: zhangjian-fe-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: CORS_ORIGIN
+        value: https://zhangjian-fe.netlify.app
+      # Neon 连接串（含 sslmode=require），部署时手动填写，不写入仓库
+      - key: DATABASE_URL
+        sync: false

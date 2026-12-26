@@ -3,6 +3,15 @@
 > 本文档取代 `部署上线-Render-AzureSQL.md`（Azure SQL 路线因账号无订阅、需绑卡已放弃）。
 > 数据库由本地 SQL Server 改为托管 **PostgreSQL（Neon 免费档）**，后端仍为 Express，部署到 **Render 免费档**，前端仍在 **Netlify**。
 
+## 进度（2026-12-26）
+
+- [x] Neon 已注册并创建项目：`blue-meadow-76352321`（新加坡，PostgreSQL 18.7，免费档）。
+- [x] 连接串已写入本机 `server/.env`（已被 `.gitignore` 忽略）；本机旧库连接备份在 `server/.env.local`。
+- [x] 已执行 `npm run init`，11 张表与种子数据写入云端；本机后端连 Neon 接口验证通过。
+- [ ] Render 部署：仓库根目录已加 `render.yaml` 蓝图。需在可访问 `render.com` 的网络下，用 Blueprint 关联 `Ford001/zhangjian-fe`，并在 `DATABASE_URL` 密钥项粘贴 Neon 连接串。
+- [ ] 线上库初始化：Render 构建期不自动跑 init，可在 Render Shell 执行 `npm run init`，或在本机把 `server/.env` 指向 Neon 后执行（已执行过，可跳过）。
+- [ ] 前端 `.env.production` 填 Render 地址并重新 build、发布 Netlify。
+
 ## 整体架构
 
 ```
