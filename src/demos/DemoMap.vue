@@ -13,9 +13,16 @@
       </div>
     </div>
 
-    <div ref="map" class="map-echarts"></div>
+    <div class="map-mode-bar">
+      <el-radio-group v-model="mode" size="small">
+        <el-radio-button label="echarts">ECharts 区域演示</el-radio-button>
+        <el-radio-button label="baidu">百度真实地图</el-radio-button>
+      </el-radio-group>
+    </div>
 
-    <div class="map-side">
+    <div v-show="mode === 'echarts'" ref="map" class="map-echarts"></div>
+
+    <div v-show="mode === 'echarts'" class="map-side">
       <div class="map-info-card">
         <h5>当前选中区域</h5>
         <p v-if="active" class="map-info-line">类型：{{ active.type }}</p>
@@ -37,6 +44,50 @@
         <p class="map-info-line">· 底图 GeoJSON 为本地内置数据，离线可加载；区域坐标保存在数据库并支持回显。</p>
       </div>
     </div>
+
+    <div v-if="mode === 'baidu'" class="baidu-wrap">
+      <el-alert
+        v-if="!ak"
+        type="warning"
+        :closable="false"
+        show-icon
+        title="尚未配置百度地图 AK（应用密钥）"
+        class="ak-alert"
+      >
+        <div class="ak-config">
+          <p class="ak-tip">
+            浏览器端 JS API 的 AK 会随前端请求暴露，不能当作服务端密钥；请在百度地图开放平台为该 AK
+            配置 <b>Referer 白名单</b>（线上 zhangjian-fe.netlify.app、本地 localhost），并按需开启配额与限流。
+            长期使用建议在 Netlify 配置构建变量 VUE_APP_BAIDU_AK，避免写死在代码里。
+          </p>
+          <div class="ak-row">
+            <el-input v-model="akInput" size="small" placeholder="粘贴百度地图 AK" class="ak-input"></el-input>
+            <el-button type="primary" size="small" @click="saveAk">保存并加载</el-button>
+          </div>
+        </div>
+      </el-alert>
+
+      <template v-else>
+        <div class="baidu-search">
+          <el-input
+            v-model="baiduKeyword"
+            size="small"
+            placeholder="搜索地点，如：深圳北站"
+            class="baidu-search-input"
+            @keyup.enter.native="searchBaidu"
+          ></el-input>
+          <el-button type="primary" size="small" @click="searchBaidu">搜索</el-button>
+          <span class="baidu-tip">支持地点检索与自动标注，底图为百度真实地图。</span>
+        </div>
+        <div
+          ref="baiduMap"
+          v-loading="baiduLoading"
+          element-loading-text="地图加载中..."
+          class="baidu-map"
+        ></div>
+        <p v-if="baiduError" class="baidu-error">{{ baiduError }}</p>
+      </template>
+    </div>
   </div>
 </template>
 
@@ -44,6 +95,7 @@
 import * as echarts from 'echarts'
 import chinaGeo from '../assets/geo/china.json'
 import { fetchMapRegions } from '../api/demo'
+import { getBaiduAk, saveBaiduAk, loadBaiduMap } from '../utils/baiduMap'
 
 echarts.registerMap('china', chinaGeo)
 
@@ -82,7 +134,28 @@ export default {
       activeId: '',
       shapes: FALLBACK_SHAPES,
       chart: null,
-      offline: false
+      offline: false,
+      mode: 'echarts',
+      ak: getBaiduAk(),
+      akInput: '',
+      baiduKeyword: '深圳北站',
+      baiduMap: null,
+      baiduLoading: false,
+      baiduError: ''
+    }
+  },
+  watch: {
+    mode(val) {
+      if (val === 'baidu') {
+        this.$nextTick(() => this.initBaidu())
+      } else {
+        // 百度容器用 v-if 销毁，切回 ECharts 后释放旧实例引用
+        this.baiduMap = null
+        this.baiduError = ''
+        this.$nextTick(() => {
+          if (this.chart) this.chart.resize()
+        })
+      }
     }
   },
   computed: {
@@ -126,6 +199,65 @@ export default {
     },
     handleResize() {
       if (this.chart) this.chart.resize()
+    },
+    async initBaidu() {
+      this.baiduError = ''
+      if (!this.ak) return
+      if (this.baiduMap) {
+        this.$nextTick(() => {
+          if (this.baiduMap && typeof this.baiduMap.checkResize === 'function') {
+            this.baiduMap.checkResize()
+          }
+        })
+        return
+      }
+      this.baiduLoading = true
+      try {
+        const BMap = await loadBaiduMap()
+        await this.$nextTick()
+        const el = this.$refs.baiduMap
+        if (!el) return
+        const map = new BMap.Map(el)
+        const center = new BMap.Point(113.93, 22.55)
+        map.centerAndZoom(center, 12)
+        map.enableScrollWheelZoom(true)
+        const marker = new BMap.Marker(center)
+        map.addOverlay(marker)
+        const info = new BMap.InfoWindow('深圳 · 个人技术站演示坐标')
+        marker.addEventListener('click', () => map.openInfoWindow(info, center))
+        this.baiduMap = map
+      } catch (e) {
+        this.baiduError =
+          e && e.message === 'NO_AK'
+            ? '请先配置百度地图 AK。'
+            : '百度地图加载失败：请检查 AK 是否正确、是否已开启 JS API、Referer 白名单是否包含当前域名，或稍后重试。'
+      } finally {
+        this.baiduLoading = false
+      }
+    },
+    searchBaidu() {
+      if (!this.baiduMap || !this.baiduKeyword.trim()) return
+      const BMap = window.BMap
+      if (!BMap || !BMap.LocalSearch) {
+        this.baiduError = '地图尚未加载完成，请稍后再试。'
+        return
+      }
+      this.baiduError = ''
+      const local = new BMap.LocalSearch(this.baiduMap, {
+        renderOptions: { map: this.baiduMap, autoViewport: true }
+      })
+      local.search(this.baiduKeyword.trim())
+    },
+    saveAk() {
+      const ak = this.akInput.trim()
+      if (!ak) {
+        this.$message.warning('请先粘贴 AK')
+        return
+      }
+      saveBaiduAk(ak)
+      this.ak = ak
+      this.$message.success('AK 已保存在当前浏览器，正在加载地图')
+      this.$nextTick(() => this.initBaidu())
     },
     renderMap() {
       const polygon = this.shapes[1]

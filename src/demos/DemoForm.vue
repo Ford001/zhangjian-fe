@@ -14,8 +14,16 @@
 
     <el-form ref="form" :model="form" :rules="rules" label-width="90px" class="demo-form">
       <el-form-item v-for="field in fields" :key="field.prop" :label="field.label" :prop="field.prop">
+        <el-autocomplete
+          v-if="field.type === 'autocomplete'"
+          v-model="form[field.prop]"
+          :fetch-suggestions="queryNameSuggestions"
+          :placeholder="field.placeholder"
+          clearable
+          style="width: 100%"
+        />
         <el-input
-          v-if="field.type === 'input'"
+          v-else-if="field.type === 'input'"
           v-model="form[field.prop]"
           :placeholder="field.placeholder"
           clearable
@@ -95,14 +103,16 @@
 </template>
 
 <script>
-import { createSubmission, fetchSubmissions } from '../api/demo'
+import { createSubmission, fetchSubmissions, fetchEmployeeNames } from '../api/demo'
+
+const FALLBACK_NAMES = ['张健', '李铭', '王芳', '赵磊', '陈静', '刘伟', '周敏', '黄强']
 
 export default {
   name: 'DemoForm',
   data() {
     return {
       fields: [
-        { prop: 'name', label: '姓名', type: 'input', placeholder: '请输入姓名', required: true },
+        { prop: 'name', label: '姓名', type: 'autocomplete', placeholder: '可输入或从下拉选择姓名', required: true },
         {
           prop: 'gender',
           label: '性别',
@@ -164,7 +174,8 @@ export default {
       submitOffline: false,
       submitting: false,
       recent: [],
-      recentOffline: false
+      recentOffline: false,
+      nameOptions: []
     }
   },
   computed: {
@@ -182,9 +193,23 @@ export default {
     }
   },
   mounted() {
+    this.loadNames()
     this.loadRecent()
   },
   methods: {
+    async loadNames() {
+      try {
+        const res = await fetchEmployeeNames()
+        this.nameOptions = (res.data || []).filter(Boolean)
+      } catch (e) {
+        this.nameOptions = FALLBACK_NAMES
+      }
+    },
+    queryNameSuggestions(queryString, cb) {
+      const q = (queryString || '').trim()
+      const list = q ? this.nameOptions.filter(n => n.includes(q)) : this.nameOptions.slice()
+      cb(list.map(name => ({ value: name })))
+    },
     async loadRecent() {
       try {
         const res = await fetchSubmissions()

@@ -10,6 +10,26 @@ export function fetchEmployee(id) {
   return request.get(`/employees/${id}`)
 }
 
+// 姓名联想列表（去重）
+export function fetchEmployeeNames() {
+  return request.get('/employees/names')
+}
+
+// 新增人员
+export function createEmployee(data) {
+  return request.post('/employees', data)
+}
+
+// 修改人员
+export function updateEmployee(id, data) {
+  return request.put(`/employees/${id}`, data)
+}
+
+// 删除人员
+export function deleteEmployee(id) {
+  return request.delete(`/employees/${id}`)
+}
+
 // 表单记录：回查最近提交
 export function fetchSubmissions() {
   return request.get('/submissions')
