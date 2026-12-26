@@ -135,7 +135,7 @@ export default {
       shapes: FALLBACK_SHAPES,
       chart: null,
       offline: false,
-      mode: 'echarts',
+      mode: 'baidu',
       ak: getBaiduAk(),
       akInput: '',
       baiduKeyword: '深圳北站',
@@ -153,7 +153,11 @@ export default {
         this.baiduMap = null
         this.baiduError = ''
         this.$nextTick(() => {
-          if (this.chart) this.chart.resize()
+          if (!this.chart) {
+            this.initEcharts()
+          } else {
+            this.chart.resize()
+          }
         })
       }
     }
@@ -164,10 +168,13 @@ export default {
     }
   },
   mounted() {
-    this.chart = echarts.init(this.$refs.map)
-    this.loadRegions()
-    this.chart.on('click', this.handleClick)
     window.addEventListener('resize', this.handleResize)
+    if (this.mode === 'echarts') {
+      this.initEcharts()
+    } else {
+      // 默认展示百度真实地图
+      this.$nextTick(() => this.initBaidu())
+    }
   },
   beforeDestroy() {
     window.removeEventListener('resize', this.handleResize)
@@ -177,6 +184,12 @@ export default {
     }
   },
   methods: {
+    initEcharts() {
+      if (this.chart || !this.$refs.map) return
+      this.chart = echarts.init(this.$refs.map)
+      this.chart.on('click', this.handleClick)
+      this.loadRegions()
+    },
     async loadRegions() {
       try {
         const res = await fetchMapRegions()
