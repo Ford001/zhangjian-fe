@@ -1,0 +1,21 @@
+# Netlify 构建与函数配置
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+# 函数运行时使用 Node 20
+[build.environment]
+  NODE_VERSION = "20"
+
+# 所有 /api 请求转发到同一个 Serverless 函数（保留原始路径与方法）
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+
+# 前端 history 路由回退（避免刷新子页面 404）
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
