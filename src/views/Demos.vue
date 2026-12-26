@@ -10,6 +10,8 @@
       <el-tag size="small">接口 RESTful / Axios</el-tag>
     </div>
 
+    <DemoSessionBar />
+
     <div class="demos-layout">
       <aside class="demos-side">
         <button
@@ -41,9 +43,11 @@ import DemoPermission from '../demos/DemoPermission.vue'
 import DemoRequest from '../demos/DemoRequest.vue'
 import DemoState from '../demos/DemoState.vue'
 import DemoTags from '../demos/DemoTags.vue'
+import DemoSessionBar from '../components/DemoSessionBar.vue'
 
 export default {
   name: 'Demos',
+  components: { DemoSessionBar },
   data() {
     return {
       activeId: '',

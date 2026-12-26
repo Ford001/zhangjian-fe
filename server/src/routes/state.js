@@ -73,8 +73,9 @@ router.put('/counter', async (req, res) => {
   try {
     const count = Number((req.body || {}).count) || 0
     await query(
-      `INSERT INTO state_kv (key_name, value) VALUES ('counter', $1)
-       ON CONFLICT (key_name) DO UPDATE SET value = EXCLUDED.value`,
+      `INSERT INTO state_kv (owner_id, key_name, value)
+       VALUES (current_setting('app.owner_id', true), 'counter', $1)
+       ON CONFLICT (owner_id, key_name) DO UPDATE SET value = EXCLUDED.value`,
       [String(count)]
     )
     res.json({ code: 200, message: 'ok', data: { count } })

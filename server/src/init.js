@@ -1,4 +1,7 @@
+const fs = require('fs')
+const path = require('path')
 const { pool, query } = require('./db')
+const { ensureRls, ensureTriggers } = require('./rls')
 const config = require('./config')
 
 // 初始种子数据：与站点原演示口径保持一致，首次启动自动写入
@@ -158,6 +161,15 @@ async function ensureTables() {
   console.log('[init] 表结构已确认')
 }
 
+// 归属列、唯一约束、会话表与 RLS 策略（幂等）
+async function ensureOwnerSession() {
+  const sql = fs.readFileSync(path.join(__dirname, '..', 'sql', 'owner-session.sql'), 'utf8')
+  await pool.query(sql)
+  await ensureRls(pool)
+  await ensureTriggers(pool)
+  console.log('[init] 数据归属、触发器与 RLS 隔离已就绪')
+}
+
 async function seedIfEmpty() {
   const empCount = (await query('SELECT COUNT(*)::int AS c FROM employee'))[0].c
   if (empCount === 0) {
@@ -256,6 +268,9 @@ async function main() {
     process.exit(1)
   }
   await ensureTables()
+  await ensureOwnerSession()
+  // 播种属于管理员基础数据，触发器据此写 owner_id='base'
+  await query("SET app.is_admin='true'")
   await seedIfEmpty()
   console.log('[init] 全部完成')
   await pool.end()
