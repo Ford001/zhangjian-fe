@@ -8,3 +8,6 @@ server/uploads/
 backup/
 *.zip
 build-log.txt
+
+server/.env.*
+!server/.env.example
