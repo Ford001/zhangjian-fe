@@ -8,9 +8,27 @@
 - [x] Neon 已注册并创建项目：`blue-meadow-76352321`（新加坡，PostgreSQL 18.7，免费档）。
 - [x] 连接串已写入本机 `server/.env`（已被 `.gitignore` 忽略）；本机旧库连接备份在 `server/.env.local`。
 - [x] 已执行 `npm run init`，11 张表与种子数据写入云端；本机后端连 Neon 接口验证通过。
-- [ ] Render 部署：仓库根目录已加 `render.yaml` 蓝图。需在可访问 `render.com` 的网络下，用 Blueprint 关联 `Ford001/zhangjian-fe`，并在 `DATABASE_URL` 密钥项粘贴 Neon 连接串。
-- [ ] 线上库初始化：Render 构建期不自动跑 init，可在 Render Shell 执行 `npm run init`，或在本机把 `server/.env` 指向 Neon 后执行（已执行过，可跳过）。
-- [ ] 前端 `.env.production` 填 Render 地址并重新 build、发布 Netlify。
+- [x] **后端已上线（Netlify Functions 方案）**：因本机网络无法访问 `render.com` 控制台且无代理，改用 Netlify Functions 承载 Express，数据库仍为 Neon。
+- [x] 前端已重新构建并发布到 https://zhangjian-fe.netlify.app ，同源 `/api` 直连函数，线上实测 health/employees/tags、500/401 错误场景、history 路由回退均正常。
+
+### Netlify Functions 架构与部署
+
+- Express 应用拆到 `server/src/app.js`（不含 `listen`），`server/src/index.js` 仅负责本地启动。
+- 函数入口 `netlify/functions/api.js` 用 `serverless-http` 包装 `app`，并把 Netlify 内部重写路径归一化为 `/api/*`。
+- 根目录 `netlify.toml`：构建 `npm run build`、发布 `dist`、函数目录 `netlify/functions`、Node 20；`/api/*` 重写到 `/.netlify/functions/api/:splat`，其余路径回退 `index.html`。
+- 根 `package.json` 增加 `express/cors/dotenv/pg/serverless-http` 依赖（Netlify 在根目录安装并打包函数）。
+- 环境变量（Netlify 站点设置 / `netlify env:set`，均为 All contexts）：
+  - `DATABASE_URL`：Neon 连接串（含 `sslmode=require`）。
+  - `CORS_ORIGIN`：`https://zhangjian-fe.netlify.app`（同源调用实际不触发 CORS，保留作跨域兜底）。
+- 部署命令（在仓库根目录）：`netlify deploy --prod --build --dir=dist --functions=netlify/functions`。
+- 函数为无状态、临时文件系统；当前上传 Demo 只把文件元数据写入 `upload_record` 表、不落磁盘，因此不受影响。
+- 免费档限制：函数单次执行有超时与内存上限（演示接口均为简单查询，足够）；冷启动首次可能稍慢。
+
+### 备用：Render 蓝图（暂未使用）
+
+仓库根目录仍保留 `render.yaml`。若以后具备可访问 `render.com` 的网络，可用 Blueprint 关联 `Ford001/zhangjian-fe`，在 `DATABASE_URL` 粘贴 Neon 串，并在 Render Shell 执行 `npm run init`（库已初始化，通常可跳过）。当前线上以 Netlify Functions 为准。
+
+> 后续若接入 GitHub 自动部署：在 Netlify 站点 Settings → Build & deploy → Link repository 关联 `Ford001/zhangjian-fe`，推送 `main` 即自动构建发布；环境变量需在 Netlify 后台保留。也可继续用上面的 CLI 命令手动发布。
 
 ## 整体架构
 

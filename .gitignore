@@ -11,3 +11,6 @@ build-log.txt
 
 server/.env.*
 !server/.env.example
+
+# Local Netlify folder
+.netlify
