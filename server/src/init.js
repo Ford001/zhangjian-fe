@@ -59,7 +59,7 @@ const PERM_MENU_SEED = {
 const MAP_REGION_SEED = [
   { type: '圆形区域', label: '深圳北站覆盖圈', color: '#2b6cb0', coords: '深圳北站周边，半径约 1.8km', points: null, radius: 1800, sort: 1 },
   { type: '多边形区域', label: '龙华限行范围', color: '#38a169', coords: '深圳龙华片区 6 个经纬度顶点闭合', points: [[113.985, 22.625], [114.055, 22.632], [114.075, 22.602], [114.052, 22.575], [113.995, 22.578], [113.975, 22.602]], radius: null, sort: 2 },
-  { type: '糖果形区域', label: '福田商圈', color: '#ed8936', coords: '深圳福田中心区不规则闭合区域', points: [[114.035, 22.555], [114.075, 22.560], [114.090, 22.535], [114.070, 22.515], [114.035, 22.520], [114.020, 22.540]], radius: null, sort: 3 }
+  { type: '糖果形区域', label: '福田商圈', color: '#ed8936', coords: '糖果包装造型，深圳福田商圈示意', points: [], radius: null, sort: 3 }
 ]
 
 const TODO_SEED = [

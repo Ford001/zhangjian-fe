@@ -1,7 +1,7 @@
 <template>
   <div class="container page">
     <h2 class="page-title">技术沉淀</h2>
-    <p class="page-subtitle">以下是多年开发中归纳下来的通用能力与实践经验，按技术方向分类整理。</p>
+    <p class="page-subtitle">以下是多年开发中归纳下来的通用能力与实践经验，按技术方向分类整理</p>
 
     <div class="summary-grid">
       <div class="card group-card" v-for="group in summaryGroups" :key="group.id">

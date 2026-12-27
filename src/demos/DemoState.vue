@@ -3,7 +3,7 @@
     <div class="demo-head">
       <div>
         <h4>全局状态管理演示（Vuex / Pinia 思路）</h4>
-        <p class="demo-desc">用集中式状态模拟全局 Store：计数器与待办列表由同一状态驱动，组件触发变更后视图统一更新；状态数据通过 Node.js（Express）接口写入 PostgreSQL 数据库，后端未启动时回退本地演示数据。</p>
+        <p class="demo-desc">用集中式状态模拟全局 Store：计数器与待办列表由同一状态驱动，组件触发变更后视图统一更新；状态数据通过 Node.js（Express）接口写入 PostgreSQL 数据库，后端未启动时回退本地演示数据</p>
       </div>
       <div class="demo-tags">
         <el-tag size="small">Vuex</el-tag>
@@ -34,7 +34,7 @@
             <span :class="{ done: todo.done }">{{ todo.text }}</span>
             <i class="el-icon-close state-remove" @click="remove(todo.id)"></i>
           </li>
-          <li v-if="!todos.length" class="map-info-line">暂无待办，添加一条试试。</li>
+          <li v-if="!todos.length" class="map-info-line">暂无待办，添加一条试试</li>
         </ul>
       </div>
     </div>

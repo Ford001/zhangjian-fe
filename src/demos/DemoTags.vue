@@ -3,7 +3,7 @@
     <div class="demo-head">
       <div>
         <h4>标签管理演示</h4>
-        <p class="demo-desc">输入回车或点击按钮添加标签，标签可单独关闭；支持快捷选择常用标签、数量上限与重复校验，常用于技能标签、兴趣标签、多选筛选场景。标签经 Node.js（Express）接口保存到 PostgreSQL 数据库，后端未启动时回退本地演示数据。</p>
+        <p class="demo-desc">输入回车或点击按钮添加标签，标签可单独关闭；支持快捷选择常用标签、数量上限与重复校验，常用于技能标签、兴趣标签、多选筛选场景。标签经 Node.js（Express）接口保存到 PostgreSQL 数据库，后端未启动时回退本地演示数据</p>
       </div>
       <div class="demo-tags">
         <el-tag size="small">标签输入</el-tag>
@@ -35,7 +35,7 @@
       >
         {{ tag }}
       </el-tag>
-      <span v-if="!tags.length" class="map-info-line">暂无标签，从下方常用标签快捷选择或自行输入。</span>
+      <span v-if="!tags.length" class="map-info-line">暂无标签，从下方常用标签快捷选择或自行输入</span>
     </div>
 
     <div class="map-info-card" style="margin-top: 16px">
@@ -50,7 +50,7 @@
       >
         {{ item }}
       </el-button>
-      <p class="map-info-line">已选 {{ tags.length }} / {{ max }} 个；重复标签不可重复添加。</p>
+      <p class="map-info-line">已选 {{ tags.length }} / {{ max }} 个；重复标签不可重复添加</p>
     </div>
   </div>
 </template>

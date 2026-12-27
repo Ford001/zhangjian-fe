@@ -3,7 +3,7 @@
     <div class="demo-head">
       <div>
         <h4>公共表格 + 搜索 + 增删改 + 详情弹窗</h4>
-        <p class="demo-desc">搜索栏、表格、分页、展开行与详情弹窗封装为可复用结构：表头与内容居中，展开行内嵌二级子表；姓名支持输入联想或下拉选择，行内可新增、编辑、删除，人员数据经 Node.js（Express）接口读写 PostgreSQL，后端未启动时回退本地演示数据。</p>
+        <p class="demo-desc">搜索栏、表格、分页、展开行与详情弹窗封装为可复用结构：表头与内容居中，展开行内嵌二级子表；姓名支持输入联想或下拉选择，行内可新增、编辑、删除，人员数据经 Node.js（Express）接口读写 PostgreSQL，后端未启动时回退本地演示数据</p>
       </div>
       <div class="demo-tags">
         <el-tag size="small">Element UI</el-tag>
@@ -353,7 +353,7 @@ export default {
       })
     },
     handleDelete(row) {
-      this.$confirm(`确定删除人员「${row.name}」吗？其负责模块将一并删除。`, '删除确认', {
+      this.$confirm(`确定删除人员「${row.name}」吗？其负责模块将一并删除`, '删除确认', {
         type: 'warning',
         confirmButtonText: '删除',
         cancelButtonText: '取消'

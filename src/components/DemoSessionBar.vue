@@ -12,7 +12,7 @@
         <div class="sb-row">
           <span class="sb-text">
             你当前的增删改只保存在本次访问的独立副本中，不会影响其他人或初始基础数据；
-            闲置 {{ idleMinutes }} 分钟或最长 {{ maxHours }} 小时后将自动清空，也可随时手动恢复。
+            闲置 {{ idleMinutes }} 分钟或最长 {{ maxHours }} 小时后将自动清空，也可随时手动恢复
           </span>
           <span class="sb-actions">
             <el-button size="mini" plain @click="clearMy" :loading="clearing">清空我的数据</el-button>
@@ -26,7 +26,7 @@
     <el-card v-else shadow="never" class="admin-card">
       <div class="admin-head">
         <el-tag type="danger" size="small">管理员模式</el-tag>
-        <span class="admin-desc">可查看所有访客的私有数据，并一键清空全部访客改动（管理员维护的基础数据保留）。</span>
+        <span class="admin-desc">可查看所有访客的私有数据，并一键清空全部访客改动（管理员维护的基础数据保留）</span>
         <span class="sb-actions">
           <el-button size="mini" @click="loadSessions" :loading="loadingSessions">刷新会话</el-button>
           <el-button size="mini" type="danger" plain @click="clearAll" :loading="clearing">清空全部访客数据</el-button>

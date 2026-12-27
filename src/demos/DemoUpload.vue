@@ -3,7 +3,7 @@
     <div class="demo-head">
       <div>
         <h4>文件夹选择与分片上传模拟</h4>
-        <p class="demo-desc">支持选择整个文件夹或多个文件；按分片大小拆分、并发上传，暂停后可从当前进度续传（断点续传）。分片流程由前端模拟，上传完成后的文件元数据通过 Node.js（Express）接口写入 PostgreSQL 数据库并回查历史，后端未启动时回退本地演示数据。</p>
+        <p class="demo-desc">支持选择整个文件夹或多个文件；按分片大小拆分、并发上传，暂停后可从当前进度续传（断点续传）。分片流程由前端模拟，上传完成后的文件元数据通过 Node.js（Express）接口写入 PostgreSQL 数据库并回查历史，后端未启动时回退本地演示数据</p>
       </div>
       <div class="demo-tags">
         <el-tag size="small">分片上传</el-tag>

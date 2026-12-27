@@ -525,7 +525,7 @@ a {
 
 .map-echarts {
   width: 100%;
-  height: 380px;
+  height: 460px;
   background: #f7f9fc;
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -533,6 +533,45 @@ a {
 
 .map-mode-bar {
   margin-bottom: 12px;
+}
+
+.map-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.map-search-input {
+  width: 280px;
+  max-width: 100%;
+}
+
+.map-bullets {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.map-bullets li {
+  position: relative;
+  padding-left: 18px;
+  margin: 9px 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.map-bullets li::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2b6cb0;
 }
 
 .baidu-wrap {
@@ -721,14 +760,17 @@ a {
   align-items: center;
   gap: 6px;
   font-size: 13px;
+  line-height: 1;
   color: var(--text-secondary);
 }
 
 .legend-dot {
+  flex: 0 0 auto;
   width: 10px;
   height: 10px;
   border-radius: 50%;
   display: inline-block;
+  vertical-align: middle;
 }
 
 .perm-summary {

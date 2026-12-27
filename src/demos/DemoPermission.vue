@@ -3,7 +3,7 @@
     <div class="demo-head">
       <div>
         <h4>角色权限演示</h4>
-        <p class="demo-desc">分「操作权限（按钮级）」与「菜单权限（角色级）」两层：按钮矩阵控制可见操作，菜单树控制角色可见页面；勾选结果经 Node.js（Express）接口保存到 PostgreSQL 数据库，后端未启动时回退本地演示数据。</p>
+        <p class="demo-desc">分「操作权限（按钮级）」与「菜单权限（角色级）」两层：按钮矩阵控制可见操作，菜单树控制角色可见页面；勾选结果经 Node.js（Express）接口保存到 PostgreSQL 数据库，后端未启动时回退本地演示数据</p>
       </div>
       <div class="demo-tags">
         <el-tag size="small">权限设计</el-tag>
