@@ -15,6 +15,7 @@ function mapRow(r) {
     color: r.Color,
     coords: r.CoordsText,
     points,
+    radius: r.RadiusM || null,
     sort: r.SortOrder
   }
 }
@@ -24,7 +25,8 @@ router.get('/', async (req, res) => {
   try {
     const rows = await query(
       `SELECT id AS "Id", region_type AS "RegionType", label AS "Label", color AS "Color",
-              coords_text AS "CoordsText", points_json AS "PointsJson", sort_order AS "SortOrder"
+              coords_text AS "CoordsText", points_json AS "PointsJson", radius_m AS "RadiusM",
+              sort_order AS "SortOrder"
        FROM map_region ORDER BY sort_order, id`
     )
     res.json({ code: 200, message: 'ok', data: rows.map(mapRow) })
@@ -41,10 +43,11 @@ router.post('/', async (req, res) => {
     const label = (body.label || '').trim()
     if (!label) return res.status(400).json({ code: 400, message: '区域名称不能为空' })
     const points = Array.isArray(body.points) ? body.points : null
+    const radius = Number(body.radius) > 0 ? Math.round(Number(body.radius)) : null
     const row = await query(
-      `INSERT INTO map_region (region_type, label, color, coords_text, points_json)
-       VALUES ($1,$2,$3,$4,$5) RETURNING id AS "Id"`,
-      [body.type || '自定义区域', label, body.color || '#2b6cb0', body.coords || '', points ? JSON.stringify(points) : null]
+      `INSERT INTO map_region (region_type, label, color, coords_text, points_json, radius_m)
+       VALUES ($1,$2,$3,$4,$5,$6) RETURNING id AS "Id"`,
+      [body.type || '自定义区域', label, body.color || '#2b6cb0', body.coords || '', points ? JSON.stringify(points) : null, radius]
     )
     res.status(201).json({ code: 201, message: '区域已保存', data: { id: row[0].Id } })
   } catch (err) {

@@ -592,6 +592,50 @@ a {
   background: #f7f9fc;
 }
 
+.baidu-map-box {
+  position: relative;
+}
+
+.baidu-type-switch {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+  overflow: hidden;
+}
+
+.baidu-type-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 7px 14px;
+  font-size: 13px;
+  color: #4a5568;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.baidu-type-btn + .baidu-type-btn {
+  border-left: 1px solid #edf2f7;
+}
+
+.baidu-type-btn:hover {
+  background: #f7fafc;
+}
+
+.baidu-type-btn.active {
+  background: #2b6cb0;
+  color: #fff;
+}
+
+.baidu-side .map-info-card {
+  height: 100%;
+}
+
 .baidu-error {
   margin: 10px 0 0;
   font-size: 13px;

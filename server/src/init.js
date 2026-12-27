@@ -57,9 +57,9 @@ const PERM_MENU_SEED = {
 }
 
 const MAP_REGION_SEED = [
-  { type: '圆形区域', label: '中心仓库', color: '#2b6cb0', coords: '深圳 (113.93, 22.55)，圆形覆盖示意', points: null, sort: 1 },
-  { type: '多边形区域', label: '限行范围', color: '#38a169', coords: '华南 5 个经纬度顶点闭合', points: [[106.5, 21.5], [112.0, 20.8], [116.0, 23.5], [111.5, 26.2], [106.0, 24.5]], sort: 2 },
-  { type: '糖果形区域', label: '不规则商圈', color: '#ed8936', coords: '长三角不规则闭合区域', points: [[117.0, 30.8], [119.5, 29.5], [122.0, 30.2], [121.0, 32.5], [118.5, 33.0], [116.8, 31.8]], sort: 3 }
+  { type: '圆形区域', label: '深圳北站覆盖圈', color: '#2b6cb0', coords: '深圳北站周边，半径约 1.8km', points: null, radius: 1800, sort: 1 },
+  { type: '多边形区域', label: '龙华限行范围', color: '#38a169', coords: '深圳龙华片区 6 个经纬度顶点闭合', points: [[113.985, 22.625], [114.055, 22.632], [114.075, 22.602], [114.052, 22.575], [113.995, 22.578], [113.975, 22.602]], radius: null, sort: 2 },
+  { type: '糖果形区域', label: '福田商圈', color: '#ed8936', coords: '深圳福田中心区不规则闭合区域', points: [[114.035, 22.555], [114.075, 22.560], [114.090, 22.535], [114.070, 22.515], [114.035, 22.520], [114.020, 22.540]], radius: null, sort: 3 }
 ]
 
 const TODO_SEED = [
@@ -131,6 +131,7 @@ CREATE TABLE IF NOT EXISTS map_region (
   color VARCHAR(20),
   coords_text VARCHAR(200),
   points_json TEXT,
+  radius_m INTEGER,
   sort_order INT NOT NULL DEFAULT 0
 );
 
@@ -232,9 +233,9 @@ async function seedIfEmpty() {
   if (mapCount === 0) {
     for (const m of MAP_REGION_SEED) {
       await query(
-        `INSERT INTO map_region (region_type, label, color, coords_text, points_json, sort_order)
-         VALUES ($1,$2,$3,$4,$5,$6)`,
-        [m.type, m.label, m.color, m.coords, m.points ? JSON.stringify(m.points) : null, m.sort]
+        `INSERT INTO map_region (region_type, label, color, coords_text, points_json, radius_m, sort_order)
+         VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+        [m.type, m.label, m.color, m.coords, m.points ? JSON.stringify(m.points) : null, m.radius || null, m.sort]
       )
     }
     console.log('[init] 地图区域种子数据已写入')

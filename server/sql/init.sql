@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS map_region (
   color VARCHAR(20),
   coords_text VARCHAR(200),
   points_json TEXT,
+  radius_m INTEGER,
   sort_order INT NOT NULL DEFAULT 0
 );
 
